@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova Markets - 安全版企业官网模板</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{
+      --bg:#020617;
+      --panel:#0f172a;
+      --panel2:#111827;
+      --line:rgba(255,255,255,.1);
+      --text:#fff;
+      --muted:#94a3b8;
+      --green:#10b981;
+      --green2:#34d399;
+      --danger:#ef4444;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:linear-gradient(180deg,#020617,#0b1120);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+    a{text-decoration:none;color:inherit}
+    .container{max-width:1200px;margin:0 auto;padding:0 20px}
+    .header{position:sticky;top:0;z-index:50;background:rgba(2,6,23,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+    .nav{display:flex;align-items:center;justify-content:space-between;min-height:72px;gap:16px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:42px;height:42px;border-radius:14px;background:rgba(16,185,129,.15);display:flex;align-items:center;justify-content:center;color:var(--green2);font-weight:700}
+    .brand small{display:block;color:var(--muted);margin-top:4px}
+    .nav-links{display:flex;gap:8px;flex-wrap:wrap}
+    .nav-links button,.ghost,.primary,.tag,.small-btn{
+      border:none;cursor:pointer;border-radius:14px;transition:.2s ease
+    }
+    .nav-links button{
+      background:transparent;color:#cbd5e1;padding:10px 14px
+    }
+    .nav-links button.active,.nav-links button:hover{background:rgba(255,255,255,.08);color:#fff}
+    .actions{display:flex;gap:10px;align-items:center}
+    .ghost{background:transparent;border:1px solid var(--line);color:#e2e8f0;padding:10px 14px}
+    .ghost:hover{background:rgba(255,255,255,.06)}
+    .primary{background:var(--green);color:#052e1b;padding:10px 16px;font-weight:700}
+    .primary:hover{filter:brightness(1.08)}
+    .hero{padding:64px 0 32px;background:
+      radial-gradient(circle at top right, rgba(16,185,129,.16), transparent 24%),
+      radial-gradient(circle at left, rgba(59,130,246,.12), transparent 22%)}
+    .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center}
+    .pill{display:inline-block;background:rgba(16,185,129,.1);border:1px solid rgba(52,211,153,.2);padding:8px 14px;border-radius:999px;color:#a7f3d0;font-size:14px}
+    h1{font-size:56px;line-height:1.08;margin:18px 0 16px}
+    h1 span,.accent{color:var(--green2)}
+    .lead{max-width:760px;color:#cbd5e1;font-size:18px;line-height:1.8}
+    .hero-card,.card,.panel{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:28px}
+    .hero-card{padding:18px}
+    .chart-wrap{background:rgba(15,23,42,.9);border-radius:22px;border:1px solid var(--line);padding:18px}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
+    .stat{padding:18px;border-radius:22px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+    .stat .value{font-size:28px;font-weight:700}
+    .section{padding:56px 0}
+    .section-title{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:24px}
+    .section-title h2{margin:0;font-size:36px}
+    .section-title p{max-width:640px;color:var(--muted);line-height:1.7}
+    .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+    .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+    .card{padding:24px}
+    .card h3{margin:0 0 12px;font-size:22px}
+    .card p{color:var(--muted);line-height:1.75}
+    .icon{width:46px;height:46px;border-radius:16px;background:rgba(16,185,129,.1);display:flex;align-items:center;justify-content:center;color:var(--green2);margin-bottom:14px}
+    .bar{height:10px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}
+    .bar > div{height:100%;background:var(--green2);width:82%}
+    .market-table{width:100%;border-collapse:collapse}
+    .market-table th,.market-table td{padding:14px 16px;border-top:1px solid var(--line);text-align:left}
+    .market-table th{color:var(--muted);font-weight:400;background:rgba(255,255,255,.04)}
+    .up{color:#34d399}.down{color:#fb7185}
+    .tabs{display:inline-flex;background:#0f172a;border:1px solid var(--line);padding:4px;border-radius:16px}
+    .tabs button{background:transparent;color:#cbd5e1;border:none;padding:10px 16px;border-radius:12px;cursor:pointer}
+    .tabs button.active{background:var(--green);color:#052e1b;font-weight:700}
+    input,textarea,select{
+      width:100%;padding:14px 16px;border-radius:16px;border:1px solid var(--line);
+      background:#020617;color:#fff;outline:none
+    }
+    textarea{min-height:140px;resize:vertical}
+    .form-grid{display:grid;gap:14px}
+    .muted{color:var(--muted)}
+    .hidden{display:none !important}
+    .page{display:none}
+    .page.active{display:block}
+    .footer{border-top:1px solid var(--line);padding:40px 0 60px}
+    .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:24px}
+    .small-btn{padding:8px 12px;font-size:13px;background:rgba(255,255,255,.08);color:#fff}
+    .small-btn.green{background:var(--green);color:#052e1b;font-weight:700}
+    .admin-tools{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+    .notice{padding:14px 16px;border-radius:16px;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.2);color:#dbeafe}
+    .warn{padding:14px 16px;border-radius:16px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.2);color:#fde68a}
+    .danger{background:var(--danger);color:#fff}
+    .split{display:grid;grid-template-columns:.95fr 1.05fr;gap:20px}
+    .top-space{margin-top:20px}
+    .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .nowrap{white-space:nowrap}
+    .code{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;background:rgba(255,255,255,.06);padding:2px 8px;border-radius:10px}
+    .mobile-toggle{display:none}
+    @media (max-width: 980px){
+      .hero-grid,.grid-4,.grid-2,.split,.footer-grid{grid-template-columns:1fr}
+      .stats{grid-template-columns:repeat(2,1fr)}
+      h1{font-size:40px}
+      .nav{align-items:flex-start;padding:10px 0}
+      .nav-links{display:none}
+      .nav-links.open{display:flex;flex-direction:column;width:100%}
+      .actions{display:none}
+      .mobile-toggle{display:inline-block}
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo" id="brandLogo">NM</div>
+        <div>
+          <div id="brandName">Nova Markets</div>
+          <small id="brandTagline">Safe Corporate Demo Suite</small>
+        </div>
+      </div>
+
+      <button class="ghost mobile-toggle" id="mobileToggle">菜单</button>
+
+      <div class="nav-links" id="navLinks">
+        <button data-page="home" class="active">首页</button>
+        <button data-page="about">关于我们</button>
+        <button data-page="products">产品服务</button>
+        <button data-page="dashboard">演示后台</button>
+        <button data-page="auth">登录注册</button>
+        <button data-page="user">用户中心</button>
+        <button data-page="legal">合规说明</button>
+        <button data-page="contact">联系我们</button>
+      </div>
+
+      <div class="actions">
+        <button class="ghost" data-page-go="auth">登录演示</button>
+        <button class="primary" data-page-go="contact">获取方案</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="page-home" class="page active">
+      <div class="hero">
+        <div class="container hero-grid">
+          <div>
+            <span class="pill">原创企业官网 + 演示版后台 UI</span>
+            <h1>一套能直接改品牌上线的 <span>完整安全版网站</span></h1>
+            <p class="lead">这是一个可直接部署的单文件 HTML 模板，适合企业官网、SaaS 展示站、演示后台与会员中心原型。页面包含登录注册、用户中心、Admin 管理页与 Supabase 接入占位。</p>
+            <div class="row top-space">
+              <button class="primary" data-page-go="dashboard">查看演示后台</button>
+              <button class="ghost" data-page-go="auth">查看登录注册</button>
+            </div>
+
+            <div class="stats">
+              <div class="stat"><div class="value">24,891</div><div class="muted">访问用户</div></div>
+              <div class="stat"><div class="value">1,284</div><div class="muted">咨询表单</div></div>
+              <div class="stat"><div class="value">97.2%</div><div class="muted">工单处理率</div></div>
+              <div class="stat"><div class="value">18.6%</div><div class="muted">页面转化率</div></div>
+            </div>
+          </div>
+
+          <div class="hero-card">
+            <div class="chart-wrap">
+              <div class="row" style="justify-content:space-between;margin-bottom:14px">
+                <div>
+                  <div class="muted">实时概览</div>
+                  <div style="font-size:24px;font-weight:700">Global Dashboard</div>
+                </div>
+                <div class="pill">Online</div>
+              </div>
+
+              <svg viewBox="0 0 500 220" style="width:100%;height:260px;display:block;background:linear-gradient(180deg,#111827,#020617);border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:10px">
+                <path d="M0,170 C40,155 60,120 95,125 C130,130 145,160 180,150 C220,138 235,85 275,92 C310,98 325,145 360,140 C395,135 430,60 500,70" fill="none" stroke="#34d399" stroke-width="4" />
+                <path d="M0,185 C40,170 60,135 95,140 C130,145 145,175 180,165 C220,153 235,100 275,107 C310,113 325,160 360,155 C395,150 430,75 500,85" fill="none" stroke="rgba(125,211,252,.8)" stroke-width="2" />
+              </svg>
+
+              <div class="stats" style="margin-top:14px">
+                <div class="stat"><div class="muted">今日访问</div><div class="value">8,421</div></div>
+                <div class="stat"><div class="muted">新增咨询</div><div class="value">123</div></div>
+                <div class="stat"><div class="muted">满意度</div><div class="value">96%</div></div>
+                <div class="stat"><div class="muted">状态</div><div class="value accent">稳定</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container section">
+        <div class="section-title">
+          <div>
+            <div class="pill">完整模块</div>
+            <h2>安全版完整版结构</h2>
+          </div>
+          <p>不是仿站，不带真实资金功能，但保留专业展示效果与后台演示能力，适合快速改造成你的企业官网。</p>
+        </div>
+
+        <div class="grid-4">
+          <div class="card"><div class="icon">◆</div><h3>品牌官网</h3><p>适合公司展示、招商介绍、业务说明与品牌包装。</p></div>
+          <div class="card"><div class="icon">◆</div><h3>产品说明</h3><p>展示服务内容、产品优势、常见问题与业务流程。</p></div>
+          <div class="card"><div class="icon">◆</div><h3>演示后台 UI</h3><p>仅用于界面展示、产品原型和前端练习，不接真实资金。</p></div>
+          <div class="card"><div class="icon">◆</div><h3>多终端体验</h3><p>适配桌面与移动端，便于后续扩展为正式业务网站。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-about" class="page">
+      <div class="container section">
+        <div class="grid-2">
+          <div class="card">
+            <div class="pill">关于我们</div>
+            <h2 style="margin-top:16px">面向现代企业品牌的原创官网模板</h2>
+            <p>Nova Markets 是示范品牌名称，用于演示高端企业官网与运营后台的整体视觉方案。页面包含首页、产品页、帮助中心、联系页和演示仪表盘，适合做展示型网站、SaaS 官网、咨询服务平台与数据面板原型。</p>
+            <p>你可以继续替换成自己的公司介绍、团队背景、服务城市、业务优势、合作案例和联系方式。</p>
+          </div>
+          <div class="grid-2">
+            <div class="card"><h3>原创设计</h3><p>非复制页面结构，适合直接商用改版。</p></div>
+            <div class="card"><h3>品牌替换方便</h3><p>统一组件风格，换名字和文案很快。</p></div>
+            <div class="card"><h3>支持继续扩展</h3><p>后续可接入博客、工单和 CMS。</p></div>
+            <div class="card"><h3>深色专业风格</h3><p>适合科技、SaaS、咨询、服务型企业。</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-products" class="page">
+      <div class="container section">
+        <div class="section-title">
+          <div>
+            <div class="pill">产品服务</div>
+            <h2>适合继续扩展的页面模块</h2>
+          </div>
+          <p>你可以把它继续改造成咨询平台、SaaS 平台、会员系统、客户服务门户或展示型企业官网。</p>
+        </div>
+        <div class="grid-2">
+          <div class="card"><h3>市场资讯系统</h3><p>聚合主要市场类别，提供列表、概览、分类筛选与内容展示。</p></div>
+          <div class="card"><h3>客户服务门户</h3><p>展示注册流程、服务步骤、账户说明与帮助中心内容。</p></div>
+          <div class="card"><h3>数据分析后台</h3><p>展示统计数据、走势模块、用户面板与运营概览卡片。</p></div>
+          <div class="card"><h3>企业品牌官网</h3><p>沉浸式首页、深色风格版式与多板块页面组合。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-dashboard" class="page">
+      <div class="container section">
+        <div class="section-title">
+          <div>
+            <div class="pill">演示后台</div>
+            <h2>Dashboard UI 展示</h2>
+          </div>
+          <p>这里是纯展示型后台页面，适合原型演示、客户展示和前端练习。</p>
+        </div>
+
+        <div class="split">
+          <div class="card">
+            <div class="row" style="justify-content:space-between">
+              <div>
+                <div class="muted">市场监控列表</div>
+                <div style="font-size:28px;font-weight:700">Overview Panel</div>
+              </div>
+              <button class="ghost">导出报表</button>
+            </div>
+            <table class="market-table" style="margin-top:12px">
+              <thead>
+                <tr><th>品类</th><th>当前数值</th><th>涨跌幅</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>EUR/USD</td><td>1.0842</td><td class="up">+1.28%</td></tr>
+                <tr><td>XAU/USD</td><td>2168.40</td><td class="up">+0.84%</td></tr>
+                <tr><td>USOIL</td><td>79.62</td><td class="down">-0.32%</td></tr>
+                <tr><td>NAS100</td><td>18244.1</td><td class="up">+1.12%</td></tr>
+                <tr><td>BTC/USD</td><td>68420.5</td><td class="up">+2.46%</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div>
+            <div class="card" style="margin-bottom:18px">
+              <div class="muted">运营状态</div>
+              <div style="font-size:34px;font-weight:700;margin-top:8px">Healthy</div>
+              <div class="bar" style="margin-top:14px"><div></div></div>
+              <div class="muted" style="margin-top:10px">系统响应与页面交互表现稳定</div>
+            </div>
+            <div class="card">
+              <div class="muted">本周概览</div>
+              <div class="grid-2" style="margin-top:16px">
+                <div class="stat"><div class="value">24,891</div><div class="muted">访问用户</div></div>
+                <div class="stat"><div class="value">1,284</div><div class="muted">咨询表单</div></div>
+                <div class="stat"><div class="value">97.2%</div><div class="muted">工单处理率</div></div>
+                <div class="stat"><div class="value">18.6%</div><div class="muted">页面转化率</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-auth" class="page">
+      <div class="container section">
+        <div class="split">
+          <div class="card">
+            <div class="pill">账户入口</div>
+            <h2 style="margin-top:16px">登录 / 注册演示页面</h2>
+            <p>这是安全版的前端演示账户页面，适合企业官网、SaaS 平台和产品原型展示。当前仅为界面模板，可连接 Supabase 进行真实用户注册登录。</p>
+            <div class="grid-2 top-space">
+              <div class="card"><h3>登录表单</h3><p>适合用户入口、后台入口或会员中心跳转。</p></div>
+              <div class="card"><h3>注册表单</h3><p>可作为申请试用、提交资料或开通演示账户入口。</p></div>
+              <div class="card"><h3>忘记密码</h3><p>适合后续接入邮箱验证和重置密码流程。</p></div>
+              <div class="card"><h3>社交登录位</h3><p>可继续扩展 Google、Apple 或企业 SSO。</p></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="tabs">
+              <button id="tabLogin" class="active">登录</button>
+              <button id="tabRegister">注册</button>
+            </div>
+
+            <div id="loginBox" class="top-space">
+              <h3>欢迎回来</h3>
+              <p class="muted">请输入你的账户信息进入演示系统</p>
+              <div class="form-grid top-space">
+                <input id="loginEmail" placeholder="邮箱 / 用户名" />
+                <input id="loginPassword" type="password" placeholder="密码" />
+                <div class="row" style="justify-content:space-between">
+                  <label class="muted"><input type="checkbox" /> 记住我</label>
+                  <button class="ghost" type="button">忘记密码？</button>
+                </div>
+                <button class="primary" id="loginBtn">立即登录</button>
+                <div class="grid-2">
+                  <button class="ghost" type="button">Google 登录</button>
+                  <button class="ghost" type="button">Apple 登录</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="registerBox" class="top-space hidden">
+              <h3>创建账户</h3>
+              <p class="muted">填写基本信息以开通演示访问权限</p>
+              <div class="form-grid top-space">
+                <input id="registerName" placeholder="姓名" />
+                <input id="registerEmail" placeholder="电子邮箱" />
+                <input id="registerPhone" placeholder="手机号" />
+                <div class="grid-2">
+                  <input id="registerPassword" type="password" placeholder="设置密码" />
+                  <input id="registerPassword2" type="password" placeholder="确认密码" />
+                </div>
+                <label class="muted"><input id="agreeCheck" type="checkbox" /> 我已阅读并同意隐私政策、用户协议及演示站点使用说明。</label>
+                <button class="primary" id="registerBtn">提交注册</button>
+              </div>
+            </div>
+
+            <div id="authMsg" class="notice top-space hidden"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-user" class="page">
+      <div class="container section">
+        <div id="userNotLogged" class="card">
+          <h2>未登录</h2>
+          <p class="muted">请先到登录注册页面登录后，再访问用户中心。</p>
+          <button class="primary" data-page-go="auth">去登录</button>
+        </div>
+
+        <div id="userPanel" class="hidden">
+          <div class="section-title">
+            <div>
+              <div class="pill">用户中心</div>
+              <h2>账户信息与会员面板</h2>
+            </div>
+            <div class="row">
+              <button class="ghost" id="refreshProfileBtn">刷新资料</button>
+              <button class="ghost danger" id="logoutBtn">退出登录</button>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="card"><h3>账户邮箱</h3><p id="profileEmail">-</p></div>
+            <div class="card"><h3>会员等级</h3><p id="profileLevel">normal</p></div>
+            <div class="card"><h3>角色</h3><p id="profileRole">user</p></div>
+            <div class="card"><h3>状态</h3><p id="profileStatus" class="accent">active</p></div>
+          </div>
+
+          <div class="grid-2 top-space">
+            <div class="card">
+              <h3>账户资产</h3>
+              <p>这里是安全版展示型余额系统，不接真实支付与资金。</p>
+              <div class="stats" style="grid-template-columns:repeat(2,1fr)">
+                <div class="stat"><div class="value" id="profileBalance">0</div><div class="muted">余额</div></div>
+                <div class="stat"><div class="value" id="profilePoints">0</div><div class="muted">积分</div></div>
+              </div>
+            </div>
+            <div class="card">
+              <h3>接入说明</h3>
+              <p>先在代码里填入 <span class="code">SUPABASE_URL</span> 和 <span class="code">SUPABASE_ANON_KEY</span>，再到 Supabase 创建 <span class="code">profiles</span> 和 <span class="code">user_data</span> 表。</p>
+              <div class="warn">当前 HTML 已包含登录、注册、退出、读取资料与 Admin 占位逻辑。</div>
+            </div>
+          </div>
+
+          <div id="adminWrap" class="top-space hidden">
+            <div class="section-title">
+              <div>
+                <div class="pill">Admin 管理后台</div>
+                <h2>用户管理</h2>
+              </div>
+              <p>仅 admin 可见。这里是安全版管理界面，可管理等级、角色与展示型余额。</p>
+            </div>
+
+            <div class="card">
+              <div class="admin-tools">
+                <input id="searchUser" placeholder="搜索用户邮箱" style="max-width:280px" />
+                <button class="ghost" id="reloadUsersBtn">刷新用户</button>
+              </div>
+              <div style="overflow:auto">
+                <table class="market-table" id="adminTable">
+                  <thead>
+                    <tr>
+                      <th>Email</th>
+                      <th>等级</th>
+                      <th>角色</th>
+                      <th>余额</th>
+                      <th>积分</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-legal" class="page">
+      <div class="container section">
+        <div class="section-title">
+          <div>
+            <div class="pill">合规说明</div>
+            <h2>上线前建议补齐的正规页面</h2>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><h3>风险披露</h3><p>本网站仅作为企业展示、产品介绍与后台原型演示用途，页面中的数据、图表、报价和统计内容均为示例展示，不构成投资、支付或收益承诺。</p></div>
+          <div class="card"><h3>隐私政策</h3><p>站点收集的联系信息仅用于客户咨询回复、服务沟通与业务联系。正式上线时，请根据你的实际业务所在地法律法规补充完整隐私条款。</p></div>
+          <div class="card"><h3>用户协议</h3><p>访问者不得将本演示站点内容解释为真实金融服务、真实交易入口或支付指引。任何正式业务需配套合法主体、合规资质与独立服务协议。</p></div>
+          <div class="card"><h3>合规说明</h3><p>若你将本模板用于企业官网，建议上线前补充公司注册信息、备案信息、客服方式、免责声明、Cookie 说明与适用地区限制说明。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-contact" class="page">
+      <div class="container section">
+        <div class="grid-2">
+          <div class="card">
+            <div class="pill">联系我们</div>
+            <h2 style="margin-top:16px">把这个模板改成你的品牌</h2>
+            <p>这里可以替换成你的电话、邮箱、公司地址、WhatsApp、Telegram、微信二维码或业务咨询入口。</p>
+            <div class="top-space muted">
+              <div>邮箱：<span id="contactEmail">hello@novamarkets.com</span></div>
+              <div>电话：<span id="contactPhone">+00 123 456 789</span></div>
+              <div>地址：<span id="contactAddress">88 Business Avenue, Global City</span></div>
+              <div>域名：<span id="contactDomain">www.novamarkets.com</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="form-grid">
+              <input placeholder="你的姓名" />
+              <input placeholder="联系电话" />
+              <input placeholder="电子邮箱" />
+              <textarea placeholder="请输入你的需求"></textarea>
+              <button class="primary">提交咨询</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <div style="font-size:22px;font-weight:700" id="footerBrand">Nova Markets</div>
+        <p class="muted">原创企业官网与后台演示模板，仅用于品牌展示、设计参考、产品原型与前端开发学习。</p>
+      </div>
+      <div>
+        <div style="font-weight:700">页面</div>
+        <p class="muted">首页<br>关于我们<br>产品服务<br>联系我们</p>
+      </div>
+      <div>
+        <div style="font-weight:700">支持</div>
+        <p class="muted">帮助中心<br>隐私政策<br>用户协议<br>风险披露</p>
+      </div>
+      <div>
+        <div style="font-weight:700">联系信息</div>
+        <p class="muted" id="footerContact">hello@novamarkets.com<br>+00 123 456 789<br>www.novamarkets.com<br>88 Business Avenue, Global City</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    // ===== 基础配置：把下面替换成你自己的信息 =====
+    const BRAND = {
+      name: "Nova Markets",
+      shortName: "NM",
+      tagline: "Safe Corporate Demo Suite",
+      email: "hello@novamarkets.com",
+      phone: "+00 123 456 789",
+      address: "88 Business Avenue, Global City",
+      domain: "www.novamarkets.com"
+    };
+
+    // ===== Supabase 配置：替换成你自己的 =====
+    const SUPABASE_URL = "https://vethkxgisjtixlkdjafj.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_hOFn2BbqFQVZaPW44F8SKA_IspD95xJ";
+
+    const $ = (id) => document.getElementById(id);
+    const safeText = (id, value) => { const el = $(id); if (el) el.textContent = value; };
+    const safeHtml = (id, value) => { const el = $(id); if (el) el.innerHTML = value; };
+
+    let supabase = null;
+    try {
+      if (
+        SUPABASE_URL && SUPABASE_ANON_KEY &&
+        SUPABASE_URL !== "YOUR_SUPABASE_URL" &&
+        SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY" &&
+        window.supabase?.createClient
+      ) {
+        supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (err) {
+      console.error("Supabase 初始化失败:", err);
+    }
+
+    // ===== 基础 UI =====
+    const pages = ["home","about","products","dashboard","auth","user","legal","contact"];
+    const pageEls = Object.fromEntries(pages.map(p => [p, $("page-" + p)]));
+
+    async function goPage(name){
+      if (!pageEls[name]) return;
+      pages.forEach(p => pageEls[p]?.classList.remove("active"));
+      pageEls[name]?.classList.add("active");
+      document.querySelectorAll(".nav-links button[data-page]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.page === name);
+      });
+      $("navLinks")?.classList.remove("open");
+      if(name === "user") await refreshUserCenter();
+      window.scrollTo?.({top:0, behavior:"smooth"});
+    }
+
+    document.querySelectorAll("[data-page]").forEach(btn => {
+      btn.addEventListener("click", () => goPage(btn.dataset.page));
+    });
+    document.querySelectorAll("[data-page-go]").forEach(btn => {
+      btn.addEventListener("click", () => goPage(btn.dataset.pageGo));
+    });
+    $("mobileToggle")?.addEventListener("click", () => $("navLinks")?.classList.toggle("open"));
+
+    // ===== 品牌信息渲染 =====
+    function applyBrand(){
+      safeText("brandLogo", BRAND.shortName);
+      safeText("brandName", BRAND.name);
+      safeText("brandTagline", BRAND.tagline);
+      safeText("contactEmail", BRAND.email);
+      safeText("contactPhone", BRAND.phone);
+      safeText("contactAddress", BRAND.address);
+      safeText("contactDomain", BRAND.domain);
+      safeText("footerBrand", BRAND.name);
+      safeHtml("footerContact", `${BRAND.email}<br>${BRAND.phone}<br>${BRAND.domain}<br>${BRAND.address}`);
+    }
+    applyBrand();
+
+    // ===== 登录注册 tab =====
+    const tabLogin = $("tabLogin");
+    const tabRegister = $("tabRegister");
+    const loginBox = $("loginBox");
+    const registerBox = $("registerBox");
+
+    function setAuthTab(type){
+      const isLogin = type === "login";
+      tabLogin?.classList.toggle("active", isLogin);
+      tabRegister?.classList.toggle("active", !isLogin);
+      loginBox?.classList.toggle("hidden", !isLogin);
+      registerBox?.classList.toggle("hidden", isLogin);
+    }
+    tabLogin && (tabLogin.onclick = () => setAuthTab("login"));
+    tabRegister && (tabRegister.onclick = () => setAuthTab("register"));
+
+    function showAuthMsg(msg, type="info"){
+      const box = $("authMsg");
+      if(!box) return;
+      box.className = `${type === "error" ? "warn" : "notice"} top-space`;
+      box.textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    // ===== Supabase 登录注册 =====
+    async function registerUser(){
+      try {
+        if(!supabase){ showAuthMsg("当前未连接 Supabase，先修复页面交互；登录注册功能需稍后再接。", "error"); return; }
+        const name = $("registerName")?.value.trim() || "";
+        const email = $("registerEmail")?.value.trim() || "";
+        const phone = $("registerPhone")?.value.trim() || "";
+        const password = $("registerPassword")?.value || "";
+        const password2 = $("registerPassword2")?.value || "";
+        const agree = $("agreeCheck")?.checked;
+
+        if(!agree) return showAuthMsg("请先勾选协议。", "error");
+        if(!email || !password) return showAuthMsg("请填写邮箱和密码。", "error");
+        if(password !== password2) return showAuthMsg("两次输入的密码不一致。", "error");
+
+        const { data, error } = await supabase.auth.signUp({ email, password });
+        if(error) return showAuthMsg(error.message, "error");
+
+        if(data.user){
+          await supabase.from("profiles").upsert({
+            id: data.user.id,
+            email,
+            name,
+            phone,
+            level: "normal",
+            role: "user"
+          });
+
+          await supabase.from("user_data").upsert({
+            id: data.user.id,
+            balance: 0,
+            points: 0,
+            status: "active"
+          });
+        }
+
+        showAuthMsg("注册成功，请检查邮箱完成验证。");
+        setAuthTab("login");
+      } catch (err) {
+        console.error(err);
+        showAuthMsg("注册失败，请检查 Supabase 表结构和权限。", "error");
+      }
+    }
+
+    async function loginUser(){
+      try {
+        if(!supabase){ showAuthMsg("当前未连接 Supabase，页面切换已修好；登录功能需补后端。", "error"); return; }
+        const email = $("loginEmail")?.value.trim() || "";
+        const password = $("loginPassword")?.value || "";
+        if(!email || !password) return showAuthMsg("请输入邮箱和密码。", "error");
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if(error) return showAuthMsg(error.message, "error");
+        showAuthMsg("登录成功。");
+        await goPage("user");
+      } catch (err) {
+        console.error(err);
+        showAuthMsg("登录失败，请检查账号、Supabase 配置和授权设置。", "error");
+      }
+    }
+
+    async function logoutUser(){
+      try {
+        if(!supabase) return;
+        await supabase.auth.signOut();
+        await refreshUserCenter();
+        goPage("home");
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    $("registerBtn")?.addEventListener("click", registerUser);
+    $("loginBtn")?.addEventListener("click", loginUser);
+    $("logoutBtn")?.addEventListener("click", logoutUser);
+    $("refreshProfileBtn")?.addEventListener("click", refreshUserCenter);
+
+    // ===== 用户中心 =====
+    async function refreshUserCenter(){
+      const userNotLogged = $("userNotLogged");
+      const userPanel = $("userPanel");
+      const adminWrap = $("adminWrap");
+
+      if(!supabase){
+        userNotLogged?.classList.remove("hidden");
+        userPanel?.classList.add("hidden");
+        adminWrap?.classList.add("hidden");
+        return;
+      }
+
+      try {
+        const { data: authData, error: authError } = await supabase.auth.getUser();
+        if(authError) throw authError;
+        const user = authData?.user;
+
+        if(!user){
+          userNotLogged?.classList.remove("hidden");
+          userPanel?.classList.add("hidden");
+          adminWrap?.classList.add("hidden");
+          return;
+        }
+
+        userNotLogged?.classList.add("hidden");
+        userPanel?.classList.remove("hidden");
+
+        const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
+        const { data: wallet } = await supabase.from("user_data").select("*").eq("id", user.id).maybeSingle();
+
+        safeText("profileEmail", user.email || "-");
+        safeText("profileLevel", profile?.level || "normal");
+        safeText("profileRole", profile?.role || "user");
+        safeText("profileStatus", wallet?.status || "active");
+        safeText("profileBalance", String(wallet?.balance ?? 0));
+        safeText("profilePoints", String(wallet?.points ?? 0));
+
+        if(profile?.role === "admin"){
+          adminWrap?.classList.remove("hidden");
+          await loadAdminUsers();
+        } else {
+          adminWrap?.classList.add("hidden");
+        }
+      } catch (err) {
+        console.error("refreshUserCenter error:", err);
+        userNotLogged?.classList.remove("hidden");
+        userPanel?.classList.add("hidden");
+      }
+    }
+
+    // ===== Admin =====
+    let adminUsers = [];
+    async function loadAdminUsers(){
+      if(!supabase) return;
+
+      try {
+        const keyword = $("searchUser")?.value.trim().toLowerCase() || "";
+        const { data: profiles } = await supabase.from("profiles").select("*");
+        const { data: wallets } = await supabase.from("user_data").select("*");
+
+        const walletMap = new Map((wallets || []).map(i => [i.id, i]));
+        adminUsers = (profiles || []).map(p => ({
+          ...p,
+          wallet: walletMap.get(p.id) || { balance:0, points:0, status:"active" }
+        }));
+        const list = keyword
+          ? adminUsers.filter(u => (u.email || "").toLowerCase().includes(keyword))
+          : adminUsers;
+        renderAdminUsers(list);
+      } catch (err) {
+        console.error("loadAdminUsers error:", err);
+      }
+    }
+
+    function renderAdminUsers(list){
+      const body = $("adminTableBody");
+      if(!body) return;
+      body.innerHTML = "";
+
+      if(!list.length){
+        body.innerHTML = `<tr><td colspan="6" class="muted">暂无用户数据</td></tr>`;
+        return;
+      }
+
+      list.forEach(u => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${u.email || "-"}</td>
+          <td>${u.level || "normal"}</td>
+          <td>${u.role || "user"}</td>
+          <td>${u.wallet?.balance ?? 0}</td>
+          <td>${u.wallet?.points ?? 0}</td>
+          <td class="row">
+            <button class="small-btn green" data-action="vip1" data-id="${u.id}">VIP1</button>
+            <button class="small-btn green" data-action="vip2" data-id="${u.id}">VIP2</button>
+            <button class="small-btn" data-action="agent" data-id="${u.id}">代理</button>
+            <button class="small-btn" data-action="admin" data-id="${u.id}">Admin</button>
+            <button class="small-btn" data-action="balance" data-id="${u.id}">改余额</button>
+          </td>
+        `;
+        body.appendChild(tr);
+      });
+
+      body.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          try {
+            const id = btn.dataset.id;
+            const action = btn.dataset.action;
+            if(action === "vip1" || action === "vip2"){
+              await supabase.from("profiles").update({ level: action }).eq("id", id);
+            } else if(action === "agent" || action === "admin"){
+              await supabase.from("profiles").update({ role: action }).eq("id", id);
+            } else if(action === "balance"){
+              const value = prompt("输入新的展示型余额：", "0");
+              if(value !== null){
+                await supabase.from("user_data").update({ balance: Number(value) || 0 }).eq("id", id);
+              }
+            }
+            await loadAdminUsers();
+          } catch (err) {
+            console.error("admin action error:", err);
+          }
+        });
+      });
+    }
+
+    $("searchUser")?.addEventListener("input", loadAdminUsers);
+    $("reloadUsersBtn")?.addEventListener("click", loadAdminUsers);
+
+    // ===== 联系表单演示 =====
+    document.querySelectorAll('#page-contact .primary').forEach(btn => {
+      btn.addEventListener('click', () => {
+        alert('咨询表单当前为演示按钮，前端交互已恢复。');
+      });
+    });
+
+    // 初始状态
+    refreshUserCenter();
+  });
+</script>
+</body>
+</html>
